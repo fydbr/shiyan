@@ -1,0 +1,578 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=light>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/shiyan/img/fav.jpg">
+  <link rel="icon" href="/shiyan/img/fav.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="yun">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="一道 RSA 的素数来自多项式而不是随机数，一道 PNG 的高度字段被改小、flag 藏在像素最低位。两道都自己重建题目、自己写脚本解出来。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="两道长城杯往年题 —— 多项式素数 RSA 与 PNG 高度隐写">
+<meta property="og:url" content="https://fydbr.github.io/shiyan/2026/12/08/writeup-changchengbei-rsa-png/index.html">
+<meta property="og:site_name" content="yun">
+<meta property="og:description" content="一道 RSA 的素数来自多项式而不是随机数，一道 PNG 的高度字段被改小、flag 藏在像素最低位。两道都自己重建题目、自己写脚本解出来。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T12:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T11:18:53.342Z">
+<meta property="article:author" content="yun">
+<meta property="article:tag" content="CTF">
+<meta property="article:tag" content="Crypto">
+<meta property="article:tag" content="Misc">
+<meta property="article:tag" content="RSA">
+<meta property="article:tag" content="隐写">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>两道长城杯往年题 —— 多项式素数 RSA 与 PNG 高度隐写 - yun</title>
+
+  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4/dist/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@4/github-markdown.min.css" />
+  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hint.css@2/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@10/styles/github-gist.min.css" />
+    
+  
+
+  
+    <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3/dist/jquery.fancybox.min.css" />
+  
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/shiyan/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+  
+<link rel="stylesheet" href="/shiyan/assets/flat-ui.min.css">
+<link rel="stylesheet" href="/shiyan/assets/postcard.css">
+<link rel="stylesheet" href="/shiyan/assets/forest.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"fydbr.github.io","root":"/shiyan/","version":"1.8.14","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/shiyan/local-search.xml"};
+  </script>
+  <script  src="/shiyan/js/utils.js" ></script>
+  <script  src="/shiyan/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  <header style="height: 62vh;">
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/shiyan/">
+      <strong>yun</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/shiyan/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/shiyan/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/shiyan/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/shiyan/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/shiyan/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+    <div class="banner" id="banner" parallax=true
+         style="background: url('/shiyan/img/bw-page.jpg') no-repeat center center;
+           background-size: cover;">
+      <div class="full-bg-img">
+        <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.02)">
+          
+          <div class="page-header text-center fade-in-up is-inner">
+            
+            <span class="h2" id="subtitle" title="两道长城杯往年题 —— 多项式素数 RSA 与 PNG 高度隐写">
+              
+            </span>
+
+            
+              <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-12-08 20:30" pubdate>
+        2026年12月8日 晚上
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      3.8k 字
+    </span>
+  
+
+  
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      32 分钟
+    </span>
+  
+
+  
+  
+</div>
+
+            
+          </div>
+
+          
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">两道长城杯往年题 —— 多项式素数 RSA 与 PNG 高度隐写</h1>
+            
+            <div class="markdown-body">
+              <blockquote>
+<p><strong>Flag：<code>flag{Ch4ngCh3ng_B3i_2021_b4by_rs4}</code> &#x2F; <code>flag{CCB_2024_M1sc_pNg_LSB_cRc}</code></strong></p>
+<p>一句话：一道是「素数怎么造出来的」泄了底，一道是「PNG 的元数据被改过」没藏住。</p>
+</blockquote>
+<hr>
+<h2 id="0-题目是哪来的"><a href="#0-题目是哪来的" class="headerlink" title="0. 题目是哪来的"></a>0. 题目是哪来的</h2><p>长城杯（网络安全 &#x2F; 网数智安全大赛）的赛题原附件没有公开下载地址，公开的只有当年选手写的题解，里面留了加密函数结构和攻击思路，但不含 <code>n</code>、<code>c</code>、图片这些实际数据。</p>
+<p>所以这两道是<strong>照公开题解披露的算法结构重建的同构题</strong>：参数自己搜、密文自己生成、脚本自己写、flag 自己跑出来。不是原题原附件，这点先说清楚。</p>
+<p>参考的公开题解：</p>
+<ul>
+<li>2021 Crypto <code>baby_rsa</code>：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_56678592/article/details/120586024">CSDN</a></li>
+<li>第一届 Crypto 复现：<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_52193383/article/details/120392517">CSDN</a></li>
+<li>2024 初赛 Misc：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_52576029/article/details/143369861">CSDN</a></li>
+<li>2024 PWN <code>kawayi</code>：<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_63451318/article/details/139675385">CSDN</a></li>
+</ul>
+<hr>
+<h2 id="1-RSA：素数不是随机的时候"><a href="#1-RSA：素数不是随机的时候" class="headerlink" title="1. RSA：素数不是随机的时候"></a>1. RSA：素数不是随机的时候</h2><p>flag 切成两半，两个 RSA 实例分别加密，<code>e = 0x10001</code>。第一部分的素数是这样生成的：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><div class="code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></div></td><td class="code"><pre><code class="hljs python">p = v1**(m1+<span class="hljs-number">1</span>) - (v1+<span class="hljs-number">1</span>)**m1     <span class="hljs-comment"># 1025 位</span><br>q = v2**(m2+<span class="hljs-number">1</span>) - (v2+<span class="hljs-number">1</span>)**m2     <span class="hljs-comment"># 1023 位</span><br>n = p * q                       <span class="hljs-comment"># 2048 位</span><br></code></pre></td></tr></table></figure>
+
+<p>出题人的安全感来自「<code>v</code>、<code>m</code> 是秘密的」。</p>
+<h2 id="2-第一部分：把-v-m-的搜索空间算出来"><a href="#2-第一部分：把-v-m-的搜索空间算出来" class="headerlink" title="2. 第一部分：把 (v, m) 的搜索空间算出来"></a>2. 第一部分：把 (v, m) 的搜索空间算出来</h2><p>p 的数量级约等于 <code>(v+1)^m</code>，所以</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">m ≈ log2(p) / log2(v+1) ≈ 1024 / log2(v+1)<br></code></pre></td></tr></table></figure>
+
+<p><strong>给定 v，m 几乎唯一确定</strong>，根本不用二维盲扫。遍历 <code>v ∈ [2, 400]</code>，每个 v 只在估算的 m 附近 ±4 试算：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">break_part1</span>(<span class="hljs-params">n, max_v=<span class="hljs-number">400</span>, window=<span class="hljs-number">4</span></span>):<br>    <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>, max_v + <span class="hljs-number">1</span>):<br>        lg = math.log2(v + <span class="hljs-number">1</span>)<br>        m0 = <span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">int</span>(<span class="hljs-number">1024</span> / lg) - window)<br>        m1 = <span class="hljs-built_in">int</span>(<span class="hljs-number">1024</span> / lg) + window<br>        <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(m0, m1 + <span class="hljs-number">1</span>):<br>            p = <span class="hljs-built_in">pow</span>(v, m + <span class="hljs-number">1</span>) - <span class="hljs-built_in">pow</span>(v + <span class="hljs-number">1</span>, m)<br>            <span class="hljs-keyword">if</span> p &lt;= <span class="hljs-number">1</span> <span class="hljs-keyword">or</span> n % p:<br>                <span class="hljs-keyword">continue</span><br>            q = n // p<br>            <span class="hljs-keyword">if</span> p * q == n:<br>                <span class="hljs-keyword">return</span> p, q, v, m<br></code></pre></td></tr></table></figure>
+
+<p>结果 <code>v1 = 257, m1 = 127</code>，<code>v2 = 367, m2 = 119</code>，<code>p*q == n</code> 成立，第一部分直接破。</p>
+<blockquote>
+<p>原题自己写着断言 <code>q &lt; p &lt; q &lt;&lt; 3</code>。看着像安全检查，其实是<strong>给攻击者的礼物</strong>——它排除了「p、q 差好几个数量级」的情况，搜索时算出比例离谱的候选可以立刻丢掉。</p>
+</blockquote>
+<h2 id="3-第二部分：一个提示值把三元素分解降成三次方程"><a href="#3-第二部分：一个提示值把三元素分解降成三次方程" class="headerlink" title="3. 第二部分：一个提示值把三元素分解降成三次方程"></a>3. 第二部分：一个提示值把三元素分解降成三次方程</h2><p>第二部分是 <code>n = f0 * f0 * f2 * h</code>，其中 <code>h = 2*(2*f0 + f2) - 1</code> 是白给的。</p>
+<p>设重复因子为 <code>a</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">h = 2*(2a + f2) - 1<br>=&gt; 2a + f2 = (h+1)/2 = S<br>=&gt; f2 = S - 2a<br></code></pre></td></tr></table></figure>
+
+<p>代回模数，两边除掉已知的 <code>h</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">T = n / h = a² (S - 2a) = -2a³ + S·a²<br>=&gt; g(a) = 2a³ - S·a² + T = 0<br></code></pre></td></tr></table></figure>
+
+<p>三元分解变成<strong>一元三次方程求整数根</strong>。别去套求根公式（判别式会炸），看单调性：</p>
+<ul>
+<li><code>g&#39;(a) = 2a(3a - S)</code>：<code>a &lt; S/3</code> 递减，<code>a &gt; S/3</code> 递增；</li>
+<li><code>f2 &gt; 0</code> 要求 <code>a &lt; S/2</code>；</li>
+<li>且 <code>g(S/2) = T &gt; 0</code>、<code>g(S/3) = T - S³/27 &lt; 0</code>。</li>
+</ul>
+<p>唯一正根落在 <code>(S/3, S/2)</code>，<strong>整数二分</strong>几十步就出来：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">break_part2</span>(<span class="hljs-params">n, h</span>):<br>    T = n // h<br>    S = (h + <span class="hljs-number">1</span>) // <span class="hljs-number">2</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">g</span>(<span class="hljs-params">a</span>):<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>*a*a*a - S*a*a + T<br><br>    lo, hi = S // <span class="hljs-number">3</span>, S // <span class="hljs-number">2</span> + <span class="hljs-number">1</span><br>    <span class="hljs-keyword">while</span> lo &lt; hi:<br>        mid = (lo + hi) // <span class="hljs-number">2</span><br>        <span class="hljs-keyword">if</span> g(mid) &lt; <span class="hljs-number">0</span>:<br>            lo = mid + <span class="hljs-number">1</span><br>        <span class="hljs-keyword">else</span>:<br>            hi = mid<br><br>    <span class="hljs-keyword">for</span> a <span class="hljs-keyword">in</span> (lo, lo - <span class="hljs-number">1</span>, lo + <span class="hljs-number">1</span>):<br>        f2 = S - <span class="hljs-number">2</span>*a<br>        <span class="hljs-keyword">if</span> a &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> f2 &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> a*a*f2*h == n:<br>            <span class="hljs-keyword">return</span> a, f2<br></code></pre></td></tr></table></figure>
+
+<p>多素数 RSA 的欧拉函数要<strong>逐个素因子算</strong>，这是最容易写错的地方：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs python">phi = a * (a - <span class="hljs-number">1</span>) * (f2 - <span class="hljs-number">1</span>) * (h - <span class="hljs-number">1</span>)   <span class="hljs-comment"># a 出现了两次，指数是 2-1=1</span><br></code></pre></td></tr></table></figure>
+
+<p>写成 <code>(a-1)^2</code> 就会解出乱码。</p>
+<h2 id="4-第一题结果"><a href="#4-第一题结果" class="headerlink" title="4. 第一题结果"></a>4. 第一题结果</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs text">v = 257, m = 127<br>p*q == n ? True<br>前半段明文 = b&#x27;flag&#123;Ch4ngCh3ng_B3&#x27;<br>f0 = f1 = 8384524683515385108105863851946205079035...<br>n == f0*f0*f2*h ? True<br>后半段明文 = b&#x27;i_2021_b4by_rs4&#125;&#x27;<br><br>flag = flag&#123;Ch4ngCh3ng_B3i_2021_b4by_rs4&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-PNG：高度字段被改了"><a href="#5-PNG：高度字段被改了" class="headerlink" title="5. PNG：高度字段被改了"></a>5. PNG：高度字段被改了</h2><p>第二道是 Misc。一张图打开只有顶上一条细缝，尺寸标着 <code>640 x 96</code>。</p>
+<p>PNG 的 IHDR 结构：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">width(4) | height(4) | bitdepth(1) | colortype(1) | compression(1) | filter(1) | interlace(1)<br></code></pre></td></tr></table></figure>
+
+<p>出题人把 <code>height</code> 从 480 改成 96，<strong>但后面那个 CRC32 还是按原高度算的</strong>——只改了字段没重算校验。两把钥匙都能开：</p>
+<p><strong>钥匙 A：CRC 反推。</strong> 宽和其余字段已知，只有高度是未知量：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">for</span> height <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">20000</span>):<br>    cand = width_bytes + struct.pack(<span class="hljs-string">&quot;&gt;I&quot;</span>, height) + tail<br>    <span class="hljs-keyword">if</span> zlib.crc32(<span class="hljs-string">b&quot;IHDR&quot;</span> + cand) &amp; <span class="hljs-number">0xFFFFFFFF</span> == stored_crc:<br>        <span class="hljs-keyword">return</span> height<br></code></pre></td></tr></table></figure>
+
+<p><strong>钥匙 B：IDAT 反算（更快，不依赖 CRC）。</strong> 解压后每行固定 <code>1 + width*3</code> 字节（3 通道 8 位），除一下就是行数：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs python">raw = zlib.decompress(idat)<br>height = <span class="hljs-built_in">len</span>(raw) // (<span class="hljs-number">1</span> + width * <span class="hljs-number">3</span>)<br></code></pre></td></tr></table></figure>
+
+<p>两条路都给出 <strong>480</strong>，互相印证。</p>
+<h2 id="6-LSB-提取"><a href="#6-LSB-提取" class="headerlink" title="6. LSB 提取"></a>6. LSB 提取</h2><p>尺寸修好后，把像素 R→G→B 的最低位按顺序拼成比特流。坑在：flag 前面埋了 1000 位干扰噪声，只看开头全是点号，<strong>必须扫全流找 <code>flag{</code></strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python">bits = [byte &amp; <span class="hljs-number">1</span> <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> rows <span class="hljs-keyword">for</span> byte <span class="hljs-keyword">in</span> row]<br><br>bytestream = <span class="hljs-built_in">bytearray</span>()<br><span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(bits) - <span class="hljs-number">7</span>, <span class="hljs-number">8</span>):<br>    val = <span class="hljs-number">0</span><br>    <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> bits[i:i+<span class="hljs-number">8</span>]:<br>        val = (val &lt;&lt; <span class="hljs-number">1</span>) | b<br>    bytestream.append(val)<br><br>hits = re.findall(<span class="hljs-string">rb&quot;flag\&#123;[^&#125;]&#123;0,80&#125;\&#125;&quot;</span>, <span class="hljs-built_in">bytes</span>(bytestream))<br></code></pre></td></tr></table></figure>
+
+<p>另外脚本里实现了完整的 PNG 反滤波（<code>None / Sub / Up / Average / Paeth</code> 五种 filter type），不然真实图片解出来是花的。</p>
+<h2 id="7-第二题结果"><a href="#7-第二题结果" class="headerlink" title="7. 第二题结果"></a>7. 第二题结果</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs text">chunk 序列: [&#x27;IHDR&#x27;, &#x27;IDAT&#x27;×23, &#x27;IEND&#x27;]<br>IHDR 声明尺寸: 640 x 96<br>按 IDAT 解压长度反算的真实高度: 480<br>按 IHDR CRC 爆破出的高度: 480<br>两者一致: True<br>LSB 字节流前 300 字符:<br>    .............flag&#123;CCB_2024_M1sc_pNg_LSB_cRc&#125;............<br><br>flag = flag&#123;CCB_2024_M1sc_pNg_LSB_cRc&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="8-踩坑记录"><a href="#8-踩坑记录" class="headerlink" title="8. 踩坑记录"></a>8. 踩坑记录</h2><ol>
+<li><strong>位宽估算写错，候选数为 0。</strong> 搜多项式素数时先用 <code>m * v.bit_length()</code> 估 p 的位数，错在 <code>v.bit_length()</code> 是 2 的幂次不是 <code>log2(v)</code>；改成 <code>m ≈ bits / log2(v+1)</code> 反推才搜到候选。</li>
+<li><strong><code>n ** (1/3)</code> 在 2048 位大数上直接 OverflowError。</strong> Python 浮点装不下，任何 <code>float</code> 中转都要绕开，用纯整数二分。</li>
+<li><strong>三重素数命中率太低，生成器跑不出来。</strong> 每轮随机三个因子再判 <code>h</code> 素数，命中率 <code>(1/355)³</code>，20 万次都没出；改成<strong>外层固定 f0、内层只刷 f2</strong>，三重命中降成两重，立刻出。</li>
+<li><strong>脚本路径写死。</strong> 用相对路径读题目文件，换个工作目录就 FileNotFoundError；改成按 <code>__file__</code> 定位。</li>
+</ol>
+<h2 id="9-复盘"><a href="#9-复盘" class="headerlink" title="9. 复盘"></a>9. 复盘</h2><ul>
+<li>RSA 题的第一步不是「分解 n」，而是<strong>看 n 是怎么造出来的</strong>。素数生成只要有人为结构（多项式、重复因子、相邻素数），安全性就已经没了，本质是约束搜索题。</li>
+<li>泄漏的提示越多，攻击越像做代数题。<code>h</code> 一个等式就把三元素分解降成三次方程——这种「多给一个等式」的设计在 CTF 里很常见。</li>
+<li>Misc 的基本功是<strong>读格式规范</strong>。IHDR 字段顺序、CRC 覆盖范围、IDAT 行宽算法，记住这三条，一半图片题都能开。隐写题永远扫全流，别只看开头。</li>
+</ul>
+<h2 id="10-复现方式"><a href="#10-复现方式" class="headerlink" title="10. 复现方式"></a>10. 复现方式</h2><p>脚本和题目都在本地 <code>changchengbei/</code> 目录，<code>--check</code> 会与答案文件比对：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">python changchengbei/crypto/solve1.py --check<br>python changchengbei/misc/solve2.py --check<br></code></pre></td></tr></table></figure>
+
+<p>两道都是 <code>PASS</code>，退出码 0；并且 <code>gen → solve</code> 整条链在全新目录里也重跑过一遍，结果一致。</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                  <div class="post-meta mr-3">
+                    <i class="iconfont icon-category"></i>
+                    
+                      <a class="hover-with-bg" href="/shiyan/categories/%E9%A2%98%E8%A7%A3/">题解</a>
+                    
+                  </div>
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/shiyan/tags/CTF/">CTF</a>
+                    
+                      <a class="hover-with-bg" href="/shiyan/tags/Crypto/">Crypto</a>
+                    
+                      <a class="hover-with-bg" href="/shiyan/tags/Misc/">Misc</a>
+                    
+                      <a class="hover-with-bg" href="/shiyan/tags/RSA/">RSA</a>
+                    
+                      <a class="hover-with-bg" href="/shiyan/tags/%E9%9A%90%E5%86%99/">隐写</a>
+                    
+                  </div>
+                
+              </div>
+              
+                <p class="note note-warning">
+                  
+                    本博客所有文章除特别声明外，均采用 <a target="_blank" href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh" rel="nofollow noopener">CC BY-SA 4.0 协议</a> ，转载请注明出处！
+                  
+                </p>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/shiyan/2026/11/21/memory-map-prototype/">
+                        <span class="hidden-mobile">一栋楼可以有很多段记忆：记忆地图原型记录</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+<!-- Custom -->
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+
+    
+  </main>
+
+  <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+      
+        <!-- 不蒜子统计PV -->
+        <span id="busuanzi_container_site_pv" style="display: none">
+            总访问量 
+            <span id="busuanzi_value_site_pv"></span>
+             次
+          </span>
+      
+      
+        <!-- 不蒜子统计UV -->
+        <span id="busuanzi_container_site_uv" style="display: none">
+            总访客数 
+            <span id="busuanzi_value_site_uv"></span>
+             人
+          </span>
+      
+    
+  </div>
+
+
+  
+
+  
+</footer>
+
+
+  <!-- SCRIPTS -->
+  
+  <script  src="https://cdn.jsdelivr.net/npm/nprogress@0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js" ></script>
+<script  src="https://cdn.jsdelivr.net/npm/bootstrap@4/dist/js/bootstrap.min.js" ></script>
+<script  src="/shiyan/js/events.js" ></script>
+<script  src="/shiyan/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+  <script  src="/shiyan/js/local-search.js" ></script>
+
+
+
+  
+    <script  src="/shiyan/js/img-lazyload.js" ></script>
+  
+
+
+
+  
+
+
+
+  
+    <script  src="https://cdn.jsdelivr.net/npm/tocbot@4/dist/tocbot.min.js" ></script>
+  
+  
+    <script  src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3/dist/jquery.fancybox.min.js" ></script>
+  
+  
+    <script  src="https://cdn.jsdelivr.net/npm/anchor-js@4/anchor.min.js" ></script>
+  
+  
+    <script defer src="https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js" ></script>
+  
+
+
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+  <script  src="https://cdn.jsdelivr.net/npm/typed.js@2/lib/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var title = document.getElementById('subtitle').title;
+      
+        typing(title);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+<script src="/shiyan/assets/vanilla-tilt.js"></script>
+<script src="/shiyan/assets/postcard.js"></script>
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/shiyan/js/boot.js" ></script>
+
+
+</body>
+</html>
